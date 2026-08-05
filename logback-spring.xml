@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    
+    <!-- Define where the logs go and their names -->
+    <property name="LOG_FILE" value="application.log" />
+    <property name="ARCHIVE_DIR" value="log-backups" />
+    
+    <!-- 1. CONSOLE APPENDER: For clean live terminal logs -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- 2. ROLLING FILE APPENDER: Standard production file rotation -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Where old logs go when they rotate, organized by date -->
+            <fileNamePattern>${ARCHIVE_DIR}/application-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            
+            <!-- Max size per log file before it splits and moves to backups -->
+            <maxFileSize>10MB</maxFileSize>
+            
+            <!-- Keep up to 7 days of historical backup files -->
+            <maxHistory>7</maxHistory>
+            
+            <!-- Hard cap on total disk space used by your backups combined -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Apply these rules to your application -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE" />
+    </root>
+    
+    <!-- Optional: Set debug level for your application package -->
+    <!-- Uncomment and change package name as needed -->
+    <!-- <logger name="com.yourcompany.yourapp" level="DEBUG" /> -->
+    
+</configuration>
